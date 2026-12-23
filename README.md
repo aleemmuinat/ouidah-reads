@@ -30,8 +30,7 @@ Open the frontend address displayed in the terminal, usually `http://localhost:5
 
 ## 2. Video Demonstration
 
-[Watch Ouidah Reads Project Demo]((https://drive.google.com/file/d/1gDtS9fQLd0uZAOBNIXL9MGyM8SSV6SMA/view?usp=sharing))
-
+[Watch Ouidah Reads – Community Library Management System Demo](https://drive.google.com/file/d/1gDtS9fQLd0uZAOBNIXL9MGyM8SSV6SMA/view?usp=sharing)
 ## 3. Application Functionality
 
 ### React Page
