@@ -30,7 +30,7 @@ Open the frontend address displayed in the terminal, usually `http://localhost:5
 
 ## 2. Video Demonstration
 
-[Add the link to the recorded demonstration video.]
+[Watch Ouidah Reads Project Demo]((https://drive.google.com/file/d/1gDtS9fQLd0uZAOBNIXL9MGyM8SSV6SMA/view?usp=sharing))
 
 ## 3. Application Functionality
 
