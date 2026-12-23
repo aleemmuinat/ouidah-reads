@@ -1,122 +1,125 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useEffect, useState } from "react";
+import "./App.css";
+
+const MEMBER_ID = 1;
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function loadBooks() {
+    try {
+      const response = await fetch("/api/books/");
+      if (!response.ok) throw new Error("Could not load books.");
+      const data = await response.json();
+      setBooks(data.books);
+      setError("");
+    } catch (err) {
+      setError("Unable to load books. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadBooks();
+  }, []);
+
+  async function borrowBook(bookId) {
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/borrow/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          member_id: MEMBER_ID,
+          book_id: bookId,
+        }),
+      });
+
+      const data = await response.json();
+      setMessage(data.message);
+      
+      if (response.ok) {
+        await loadBooks();
+      }
+    } catch (err) {
+      setMessage("Something went wrong. Please try again.");
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <div className="app">
+      <header className="header">
+        <a className="logo" href="/">Ouidah<span>Reads.</span></a>
+        <span className="header-note">Your community library</span>
+      </header>
+
+      <main>
+        <section className="hero">
+          <p className="eyebrow">DISCOVER · READ · BORROW</p>
+          <h1>A good book can<br />take you anywhere.</h1>
+          <p className="hero-text">
+            Explore our collection and find your next favourite read.
+            Check availability and borrow a book with ease.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="collection">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">THE LIBRARY</p>
+              <h2>Our book collection</h2>
+            </div>
+            <span className="book-count">{books.length} books</span>
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {message && <p className="message">{message}</p>}
+          {loading && <p>Loading books...</p>}
+          {error && <p className="error">{error}</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {!loading && !error && (
+            <div className="book-grid">
+              {books.map((book) => (
+                <article className="book-card" key={book.id}>
+                  <div className="book-cover">
+                    <span>OU I D A H</span>
+                    <span className="cover-mark">R</span>
+                    <span>COMMUNITY LIBRARY</span>
+                  </div>
+
+                  <div className="book-info">
+                    <h3>{book.title}</h3>
+                    <p className="author">{book.author}</p>
+
+                    <div className="book-footer">
+                      <span className={book.available ? "available" : "unavailable"}>
+                        {book.available ? "Available" : "On loan"}
+                      </span>
+
+                      {book.available && (
+                        <button onClick={() => borrowBook(book.id)}>
+                          Borrow
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer>
+        <p>Ouidah Reads · Bringing our community closer to books.</p>
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
