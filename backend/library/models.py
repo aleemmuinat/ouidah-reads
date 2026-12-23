@@ -14,4 +14,14 @@ class Member(models.Model):
     email = models.EmailField()
 
     def __str__(self):
-        return self.name        
+        return self.name
+
+class Loan(models.Model):
+    member = models.ForeignKey(Member, on_delete=models.CASCADE)
+    book = models.ForeignKey(Book, on_delete=models.CASCADE)
+    borrowed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.member.name} - {self.book.title}"        
+        
+                
