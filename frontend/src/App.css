@@ -1,4 +1,6 @@
 
+
+
 * {
   box-sizing: border-box;
 }
@@ -33,6 +35,12 @@ body {
 .header-note {
   color: #777;
   font-size: 14px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
 main {
@@ -203,9 +211,110 @@ footer {
   font-size: 13px;
 }
 
-@media (max-width: 600px) {
+/* Header login dropdown */
+.login-dropdown {
+  position: relative;
+}
+
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-name {
+  color: #315743;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.account-button {
+  background: #315743;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 11px 18px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.account-button:hover {
+  background: #244331;
+}
+
+.login-popup {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  z-index: 10;
+  width: 300px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e9e2d7;
+  border-radius: 9px;
+  box-shadow: 0 12px 30px rgba(36, 53, 45, 0.14);
+}
+
+.login-popup h3 {
+  margin: 0 0 8px;
+  color: #244d3a;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.login-popup p {
+  margin: 0 0 18px;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.login-popup input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #ded8ce;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.login-popup input:focus {
+  outline: 2px solid #a17a52;
+  border-color: transparent;
+}
+
+.login-popup button {
+  width: 100%;
+  padding: 12px;
+  background: #315743;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.login-popup button:hover {
+  background: #244331;
+}
+
+.login-popup button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
   .header {
-    padding: 20px;
+    padding: 18px 20px;
+    gap: 12px;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+
+  .header-note {
+    display: none;
   }
 
   .hero {
@@ -214,5 +323,17 @@ footer {
 
   .section-heading h2 {
     font-size: 25px;
+  }
+
+  .login-popup {
+    width: min(290px, calc(100vw - 40px));
+  }
+
+  .account-menu {
+    gap: 7px;
+  }
+
+  .account-button {
+    padding: 10px 12px;
   }
 }

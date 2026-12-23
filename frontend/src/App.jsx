@@ -1,23 +1,29 @@
 
+
+
+
 import { useEffect, useState } from "react";
 import "./App.css";
-
-const MEMBER_ID = 1;
 
 function App() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [user, setUser] = useState(null);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
 
   async function loadBooks() {
     try {
       const response = await fetch("/api/books/");
-      if (!response.ok) throw new Error("Could not load books.");
+      if (!response.ok) throw new Error();
       const data = await response.json();
       setBooks(data.books);
       setError("");
-    } catch (err) {
+    } catch {
       setError("Unable to load books. Please try again.");
     } finally {
       setLoading(false);
@@ -28,6 +34,52 @@ function App() {
     loadBooks();
   }, []);
 
+  async function handleLogin(event) {
+    event.preventDefault();
+    setMessage("");
+    setLoginLoading(true);
+
+    try {
+      const response = await fetch("/api/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setUser(data);
+        setPassword("");
+        setShowLogin(false);
+        setMessage(`Welcome, ${data.username}!`);
+      } else {
+        setMessage(data.message);
+      }
+    } catch {
+      setMessage("Unable to log in. Please try again.");
+    } finally {
+      setLoginLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/logout/", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        setUser(null);
+        setMessage("You have logged out.");
+      }
+    } catch {
+      setMessage("Unable to log out. Please try again.");
+    }
+  }
+
   async function borrowBook(bookId) {
     setMessage("");
 
@@ -35,19 +87,17 @@ function App() {
       const response = await fetch("/api/borrow/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          member_id: MEMBER_ID,
-          book_id: bookId,
-        }),
+        credentials: "include",
+        body: JSON.stringify({ book_id: bookId }),
       });
 
       const data = await response.json();
       setMessage(data.message);
-      
+
       if (response.ok) {
         await loadBooks();
       }
-    } catch (err) {
+    } catch {
       setMessage("Something went wrong. Please try again.");
     }
   }
@@ -55,8 +105,61 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <a className="logo" href="/">Ouidah<span>Reads.</span></a>
-        <span className="header-note">Your community library</span>
+        <a className="logo" href="/">
+          Ouidah<span>Reads.</span>
+        </a>
+
+        <div className="header-right">
+          <span className="header-note">Your community library</span>
+
+          {user ? (
+            <div className="account-menu">
+              <span className="member-name">{user.username}</span>
+              <button onClick={handleLogout} className="account-button">
+                Log out
+              </button>
+            </div>
+          ) : (
+            <div className="login-dropdown">
+              <button
+                className="account-button"
+                onClick={() => {
+                  setShowLogin(!showLogin);
+                  setMessage("");
+                }}
+              >
+                Member Login
+              </button>
+
+              {showLogin && (
+                <form className="login-popup" onSubmit={handleLogin}>
+                  <h3>Welcome back</h3>
+                  <p>Log in to borrow books from our collection.</p>
+
+                  <input
+                    type="text"
+                    placeholder="Username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    required
+                  />
+
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                  />
+
+                  <button type="submit" disabled={loginLoading}>
+                    {loginLoading ? "Logging in..." : "Log in"}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
       <main>
@@ -69,6 +172,8 @@ function App() {
           </p>
         </section>
 
+        {message && <p className="message">{message}</p>}
+
         <section className="collection">
           <div className="section-heading">
             <div>
@@ -78,7 +183,6 @@ function App() {
             <span className="book-count">{books.length} books</span>
           </div>
 
-          {message && <p className="message">{message}</p>}
           {loading && <p>Loading books...</p>}
           {error && <p className="error">{error}</p>}
 
@@ -101,7 +205,7 @@ function App() {
                         {book.available ? "Available" : "On loan"}
                       </span>
 
-                      {book.available && (
+                      {book.available && user && (
                         <button onClick={() => borrowBook(book.id)}>
                           Borrow
                         </button>
