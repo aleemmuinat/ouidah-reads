@@ -77,3 +77,36 @@ class BorrowBookTests(TestCase):
             response.json()["message"],
             "This book is already on loan"
         )
+    def test_admin_can_return_a_book(self):
+        from django.urls import reverse
+
+        librarian = User.objects.create_superuser(
+            username="librarian",
+            email="librarian@example.com",
+            password="testpass123"
+        )
+
+        self.client.force_login(librarian)
+
+        self.book.available = False
+        self.book.save()
+
+        loan = Loan.objects.create(
+            member=self.member,
+            book=self.book
+        )
+
+        response = self.client.post(
+            reverse("admin:library_loan_changelist"),
+            {
+                "action": "mark_as_returned",
+                "_selected_action": [loan.id],
+                "index": 0,
+            }
+        )
+
+        loan.refresh_from_db()
+        self.book.refresh_from_db()
+
+        self.assertIsNotNone(loan.returned_at)
+        self.assertTrue(self.book.available)
