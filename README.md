@@ -80,3 +80,29 @@ Act as a Django software tester. Write a test for the borrowing rule. A book tha
 ## 5. What AI Got Wrong and What I Changed
 
 AI initially confused the main Django URL configuration file (`config/urls.py`) with the library app's URL file (`library/urls.py`). I clarified the correct file locations and made sure the API routes were included correctly.
+
+## Member Login and Authentication
+
+Ouidah Reads uses Django's built-in authentication system to manage member accounts and login sessions.
+
+- Members log in using their individual usernames and passwords.
+- The system identifies each member through the email address linked to their account.
+- Members must be logged in before borrowing books.
+- Each loan is associated with the member who borrowed the book.
+- Members can log in and borrow books using their own accounts.
+- Members can log out of their accounts.
+
+## Borrowing Books
+
+- Members can view the library's book collection and availability.
+- Only available books can be borrowed.
+- When a book is borrowed, its availability changes to unavailable.
+- The system records the member and book associated with each loan.
+
+## Automated Testing
+
+The borrowing functionality has automated tests covering:
+
+- Successful borrowing by an authenticated member.
+- Preventing borrowing without login.
+- Preventing a book that is already on loan from being borrowed again.
