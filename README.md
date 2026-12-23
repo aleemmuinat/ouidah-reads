@@ -106,3 +106,34 @@ The borrowing functionality has automated tests covering:
 - Successful borrowing by an authenticated member.
 - Preventing borrowing without login.
 - Preventing a book that is already on loan from being borrowed again.
+
+## Book Returns and Loan Management
+
+Ouidah Reads maintains a record of borrowed and returned books.
+
+- Each loan records the borrowing date.
+- When a book is returned, the system records its return date and time.
+- Returned books become available for other members.
+- Previous loan records are preserved as borrowing history.
+- Librarians can mark loans as returned through Django Admin.
+
+## Administrator Roles
+
+The application uses Django's built-in authentication and permissions.
+
+**Superadmin**
+- Has full system permissions.
+- Can manage users, books, members and loans.
+- Can manage staff permissions.
+
+**Librarian**
+- Has staff access to Django Admin.
+- Can view, add and edit books, members and loans.
+- Can mark borrowed books as returned.
+- Does not have unrestricted superuser privileges.
+
+**Members**
+- Can log in using their individual accounts.
+- Can view book availability.
+- Can borrow available books.
+- Cannot access Django Admin.
